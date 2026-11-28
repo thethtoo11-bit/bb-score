@@ -83,6 +83,11 @@
   .team .total{font-size:clamp(72px,13vw,150px);font-weight:300;letter-spacing:.03em;line-height:1;color:#fff;text-shadow:0 0 30px rgba(96,165,250,.35)}
   .team.away .total{color:#fde68a}
   .team.home .total{color:#bfdbfe}
+  .team .tag{display:inline-block;font-size:clamp(13px,1.8vw,18px);font-weight:700;letter-spacing:.15em;padding:4px 12px;border-radius:999px;margin-bottom:6px}
+  .team.away .tag{background:rgba(253,230,138,.16);color:#fde68a;border:1px solid rgba(253,230,138,.5)}
+  .team.home .tag{background:rgba(191,219,254,.16);color:#bfdbfe;border:1px solid rgba(191,219,254,.5)}
+  .team.away .name{color:#fde68a}
+  .team.home .name{color:#bfdbfe}
   .vs{font-size:20px;color:#64748b;font-weight:800;text-align:center}
   .vs .inning{font-size:clamp(22px,3vw,34px);color:#fff;margin-top:6px;font-weight:500}
   .vs .half{font-size:clamp(18px,2.4vw,26px);color:#fbbf24;font-weight:600}
@@ -93,6 +98,8 @@
   table.score-table td{background:rgba(255,255,255,.04);font-weight:500}
   table.score-table td.total-cell{background:rgba(250,204,21,.14);color:#facc15}
   table.score-table td.team-cell{text-align:left;padding-left:14px;cursor:pointer;min-width:110px}
+  table.score-table td.team-cell.away{color:#fde68a}
+  table.score-table td.team-cell.home{color:#bfdbfe}
   .board-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:6px}
   .bso{display:flex;gap:22px}
   .bso-group{text-align:center}
@@ -192,6 +199,7 @@
   <div class="board-card">
   <div class="score-row">
     <div class="team away">
+      <div class="tag">客隊 · 先攻</div>
       <div class="name" id="bAwayName" title="點一下改隊名">客隊</div>
       <div class="total" id="bAwayScore">0</div>
     </div>
@@ -200,6 +208,7 @@
       <div class="half" id="bHalf">▲ 上半局</div>
     </div>
     <div class="team home">
+      <div class="tag">主隊 · 後攻</div>
       <div class="name" id="bHomeName" title="點一下改隊名">主隊</div>
       <div class="total" id="bHomeScore">0</div>
     </div>
@@ -623,10 +632,10 @@ function renderTable() {
   let html = '<tr><th></th>';
   for (let i = 1; i <= n; i++) html += '<th>' + i + '</th>';
   html += '<th>R</th></tr>';
-  html += '<tr><td class="team-cell" data-side="away">' + escapeHtml(state.awayName) + '</td>';
+  html += '<tr><td class="team-cell away" data-side="away">' + escapeHtml(state.awayName) + '</td>';
   for (let i = 0; i < n; i++) html += '<td>' + (state.awayInnings[i] || 0) + '</td>';
   html += '<td class="total-cell">' + state.awayScore + '</td></tr>';
-  html += '<tr><td class="team-cell" data-side="home">' + escapeHtml(state.homeName) + '</td>';
+  html += '<tr><td class="team-cell home" data-side="home">' + escapeHtml(state.homeName) + '</td>';
   for (let i = 0; i < n; i++) html += '<td>' + (state.homeInnings[i] || 0) + '</td>';
   html += '<td class="total-cell">' + state.homeScore + '</td></tr>';
   $('scoreTable').innerHTML = html;
