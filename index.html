@@ -593,10 +593,12 @@ function playVoice(id, onend) {
     if (p && p.catch) p.catch(() => { if (onend) onend(); });
   } catch (e) { if (onend) onend(); }
 }
-function playVoiceSeq(ids, onend) {
-  // 依序播一串人聲（事件 → 滿壘 → 比分）
+const VOICE_GAP = 250; // 人聲句與句之間的空隙（毫秒）：數字句很短，沒留空隙會擠成一團
+function playVoiceSeq(ids, onend, gapMs) {
+  // 依序播一串人聲（事件 → 滿壘 → 比分），每句播完停一下再播下一句
   if (!ids.length) { if (onend) onend(); return; }
-  playVoice(ids[0], () => playVoiceSeq(ids.slice(1), onend));
+  const gap = gapMs == null ? VOICE_GAP : gapMs;
+  playVoice(ids[0], () => setTimeout(() => playVoiceSeq(ids.slice(1), onend, gap), gap));
 }
 function basesLoaded(s) { const b = s && s.bases; return !!(b && b.first && b.second && b.third); }
 function announceScore(done) {
@@ -613,7 +615,7 @@ function announceEvent() {
   const seq = [id];
   const prev = state.history[state.history.length - 1];
   if (basesLoaded(state) && prev && !basesLoaded(prev)) seq.push('loaded');
-  playVoiceSeq(seq, () => announceScore());
+  playVoiceSeq(seq, () => setTimeout(() => announceScore(), 300)); // 報分數前多停一下
 }
 let fwParticles = [], fwRaf = null, fwEndAt = 0;
 function sizeFwCanvas() { const c = $('fwCanvas'); c.width = window.innerWidth; c.height = window.innerHeight; }
