@@ -242,7 +242,7 @@
   </div>
   </div>
   <div class="board-note" id="bLastAction">還沒有操作</div>
-  <div class="board-note">局數無上限，延長賽自動加欄 · 由手錶控制器即時同步 · <button class="fx-test" id="testFx">🎆 測試全壘打特效</button> · <button class="fx-test" id="testOut">🔊 測試出局音效</button> · <button class="fx-test" id="testDP">🔊 測試雙殺音效</button> · <a href="./" style="color:#60a5fa">回首頁</a></div>
+  <div class="board-note">局數無上限，延長賽自動加欄 · 由手錶控制器即時同步 · <button class="fx-test" id="testFx">🎆 測試全壘打特效</button> · <button class="fx-test" id="testSingle">🔔 測試一壘安打</button> · <button class="fx-test" id="testDouble">🔔 測試二壘安打</button> · <button class="fx-test" id="testOut">🔊 測試出局音效</button> · <button class="fx-test" id="testDP">🔊 測試雙殺音效</button> · <a href="./" style="color:#60a5fa">回首頁</a></div>
   <div class="games-box">
     <div class="games-title">📜 歷史比賽 <span id="gamesCount" class="muted"></span></div>
     <div id="gamesList" class="muted">還沒有存檔的比賽</div>
@@ -550,60 +550,85 @@ function playCheer() {
     o.start(t + 0.1); o.stop(t + 1.1);
   } catch (e) {}
 }
-function playOut() {
-  // 出局：低沉短促的嗶聲 + 低音鼓點，大聲
+function tone(type, f0, f1, start, dur, peak) {
+  // 單一音色：起音快、指數衰減
+  const o = audioCtx.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f0, start);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, start + dur);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(peak, start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(start); o.stop(start + dur + 0.05);
+}
+function chime(freq, start, dur, peak) {
+  // 叮咚聲：正弦基音 + 泛音，慢慢衰減，像門鈴
+  [[1, 1], [2.76, 0.25]].forEach(([mult, v]) => {
+    const o = audioCtx.createOscillator(); o.type = 'sine';
+    o.frequency.value = freq * mult;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak * v, start + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  });
+}
+function noiseBurst(start, dur, peak) {
+  // 短歡呼：帶通濾波後的雜訊
+  const sr = audioCtx.sampleRate;
+  const buf = audioCtx.createBuffer(1, Math.floor(sr * dur), sr);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.6;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(peak, start + 0.2);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+  src.start(start);
+}
+function playSingle() {
+  // 一壘安打：叮咚兩聲（高→低）
   if (!audioCtx || audioCtx.state !== 'running') return;
   try {
     const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator(); o.type = 'sawtooth';
-    o.frequency.setValueAtTime(160, t);
-    o.frequency.exponentialRampToValueAtTime(90, t + 0.3);
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.8, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + 0.4);
-    const d = audioCtx.createOscillator(); d.type = 'sine';
-    d.frequency.setValueAtTime(90, t);
-    d.frequency.exponentialRampToValueAtTime(45, t + 0.2);
-    const dg = audioCtx.createGain();
-    dg.gain.setValueAtTime(0.0001, t);
-    dg.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
-    dg.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-    d.connect(dg); dg.connect(audioCtx.destination);
-    d.start(t); d.stop(t + 0.3);
+    chime(880, t, 0.6, 0.7);
+    chime(659, t + 0.5, 0.9, 0.7);
+  } catch (e) {}
+}
+function playDouble() {
+  // 二壘安打：叮咚三聲（高→低→高），比一壘安打多一聲
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  try {
+    const t = audioCtx.currentTime;
+    chime(880, t, 0.5, 0.7);
+    chime(659, t + 0.45, 0.5, 0.7);
+    chime(880, t + 0.9, 0.9, 0.7);
+  } catch (e) {}
+}
+function playOut() {
+  // 出局：低沉的「咚—咚」兩聲，拉長，不再是短音
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  try {
+    const t = audioCtx.currentTime;
+    tone('sine', 196, 147, t, 0.55, 0.85);
+    tone('sine', 147, 98, t + 0.45, 0.7, 0.85);
+    tone('sawtooth', 140, 80, t, 0.5, 0.35);
   } catch (e) {}
 }
 function playDoublePlay() {
-  // 雙殺：兩下重音 + 短歡呼，比出局更大聲
+  // 雙殺：兩下重音拉長 + 兩秒歡呼
   if (!audioCtx || audioCtx.state !== 'running') return;
   try {
     const t = audioCtx.currentTime;
-    [0, 0.22].forEach((off) => {
-      const o = audioCtx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(160, t + off);
-      o.frequency.exponentialRampToValueAtTime(90, t + off + 0.16);
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.0001, t + off);
-      g.gain.exponentialRampToValueAtTime(0.8, t + off + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.18);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t + off); o.stop(t + off + 0.2);
-    });
-    const dur = 1.0, sr = audioCtx.sampleRate;
-    const buf = audioCtx.createBuffer(1, Math.floor(sr * dur), sr);
-    const d = buf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
-    const src = audioCtx.createBufferSource(); src.buffer = buf;
-    const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.6;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.0001, t + 0.3);
-    g.gain.exponentialRampToValueAtTime(0.6, t + 0.5);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3 + dur);
-    src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
-    src.start(t + 0.3);
+    tone('sawtooth', 160, 90, t, 0.3, 0.8);
+    tone('sawtooth', 160, 90, t + 0.35, 0.3, 0.8);
+    tone('sine', 90, 45, t, 0.35, 0.9);
+    noiseBurst(t + 0.55, 2.0, 0.6);
   } catch (e) {}
 }
 let fwParticles = [], fwRaf = null, fwEndAt = 0;
@@ -656,6 +681,8 @@ function maybePlayEventSound() {
     if (state.lastAction === '全壘打') celebrateHR();
     else if (state.lastAction === '雙殺') playDoublePlay();
     else if (state.lastAction === '出局') playOut();
+    else if (state.lastAction === '一壘安打') playSingle();
+    else if (state.lastAction === '二壘安打') playDouble();
   }
   lastSeenKey = key; celebrationPrimed = true;
 }
@@ -790,6 +817,8 @@ function bindBoard() {
   $('bHomeName').onclick = () => editTeam('home');
   $('swapBtn').onclick = swapTeams;
   $('testFx').onclick = () => { unlockAudio(); celebrateHR(); };
+  $('testSingle').onclick = () => { unlockAudio(); playSingle(); };
+  $('testDouble').onclick = () => { unlockAudio(); playDouble(); };
   $('testOut').onclick = () => { unlockAudio(); playOut(); };
   $('testDP').onclick = () => { unlockAudio(); playDoublePlay(); };
   document.addEventListener('pointerdown', unlockAudio);
