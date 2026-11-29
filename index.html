@@ -150,6 +150,57 @@
     .board-diamond .b2,.board-diamond .home{left:51px}
     .board-diamond .b1,.board-diamond .b3{top:51px}
   }
+
+  /* ---------- 回放 ---------- */
+  #replay{min-height:100vh;padding:14px 22px 18px;background-image:linear-gradient(rgba(5,7,12,.72),rgba(5,7,12,.8)),var(--bg-photo);background-size:cover;background-position:center;background-attachment:fixed}
+  #replay .board-card{max-width:860px;margin-left:auto;margin-right:auto}
+  #replay .team .name{cursor:default;border-bottom:none}
+  .replay-picker{display:flex;gap:8px;flex-wrap:wrap;max-width:860px;margin:0 auto 4px}
+  .replay-picker button{flex:1 1 auto;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);font-size:14px;font-weight:500;line-height:1.4;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .replay-picker button.on{background:rgba(37,99,235,.4);border-color:#60a5fa;color:#fff}
+  .replay-picker button small{display:block;color:#9aa7b8;font-size:11px}
+  .replay-picker button.on small{color:#bfdbfe}
+  .replay-score-row{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px 0}
+  .replay-score-row .team .total{font-size:clamp(56px,10vw,110px)}
+  .replay-score-row .team .name{font-size:clamp(20px,3.4vw,34px)}
+  .replay-mid{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+  .replay-diamond{position:relative;width:110px;height:110px;flex:none}
+  .replay-diamond .base{position:absolute;width:30px;height:30px;transform:rotate(45deg);border-radius:6px;background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.28)}
+  .replay-diamond .base.on{background:#facc15;border-color:#fde047;box-shadow:0 0 14px #facc15}
+  .replay-diamond .b2{top:0;left:40px}
+  .replay-diamond .b1{top:40px;right:0}
+  .replay-diamond .b3{top:40px;left:0}
+  .replay-diamond .home{position:absolute;bottom:0;left:40px;width:30px;height:30px;transform:rotate(45deg);border-radius:6px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.35)}
+  .replay-step{text-align:center;font-size:16px;font-weight:500;min-height:24px;margin-top:10px}
+  .replay-step .runs{color:#4ade80;font-weight:700}
+  .replay-step .note{color:#9aa7b8;font-size:13px}
+  .replay-seek{width:100%;accent-color:#60a5fa;height:28px;cursor:pointer}
+  .replay-controls{display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .replay-controls button{padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:16px;font-weight:700}
+  .replay-controls button.play{background:rgba(37,99,235,.45);border-color:#60a5fa;min-width:60px}
+  .replay-controls .counter{margin-left:auto;font-size:15px;color:#cbd5e1;white-space:nowrap}
+  .replay-speeds{display:flex;gap:4px}
+  .replay-speeds button{padding:8px 10px;font-size:12px}
+  .replay-speeds button.on{background:rgba(37,99,235,.45);border-color:#60a5fa}
+  .tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+  .tl-head b{font-size:15px;font-weight:600}
+  .tl-head span{font-size:12px;color:#9aa7b8}
+  .tl-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent;font-size:14px}
+  .tl-row:hover{background:rgba(255,255,255,.05)}
+  .tl-row.cur{background:rgba(37,99,235,.25);border-color:rgba(96,165,250,.55)}
+  .tl-row .n{color:#9aa7b8;min-width:26px}
+  .tl-row.cur .n{color:#bfdbfe}
+  .tl-row .act{flex:1;font-weight:400}
+  .tl-row .badge{font-size:11px;color:#4ade80;border:1px solid rgba(74,222,128,.5);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .tl-row .badge.dp{color:#fbbf24;border-color:rgba(251,191,36,.5)}
+  .tl-row .sc{color:#cbd5e1;white-space:nowrap}
+  .game-replay{padding:6px 10px;border-radius:8px;background:rgba(37,99,235,.45);color:#fff;border:1px solid rgba(96,165,250,.6);font-size:13px;font-weight:700}
+  .replay-empty{text-align:center;color:#9aa7b8;padding:28px 10px;font-size:15px;line-height:1.8}
+  @media (max-width:520px){
+    #replay{padding:10px}
+    .replay-score-row{gap:10px}
+    .replay-mid{justify-content:center}
+  }
 </style>
 </head>
 <body>
@@ -249,6 +300,61 @@
   </div>
 </section>
 
+
+<!-- 回放頁 -->
+<section id="replay" class="hidden">
+  <div class="board-top">
+    <div class="board-title"><b>📼 比賽回放</b><br><span id="rSub">場次：game1</span></div>
+    <div class="board-top-btns">
+      <button class="reset-btn" id="rBackBtn">📺 回看板</button>
+      <button class="endgame-btn" id="rShareBtn" style="background:rgba(30,64,175,.55);color:#bfdbfe;border-color:rgba(96,165,250,.5)">🔗 分享回放</button>
+    </div>
+  </div>
+  <div class="replay-picker" id="rPicker"></div>
+  <div class="board-card" id="rBoardCard">
+    <div class="replay-score-row">
+      <div class="team away">
+        <div class="team-top"><div class="tag">客隊 · 先攻</div></div>
+        <div class="name" id="rAwayName">客隊</div>
+        <div class="total" id="rAwayScore">0</div>
+      </div>
+      <div class="vs"><div class="inning" id="rInning">1局</div><div class="half" id="rHalf">▲ 上半局</div></div>
+      <div class="team home">
+        <div class="team-top"><div class="tag">主隊 · 後攻</div></div>
+        <div class="name" id="rHomeName">主隊</div>
+        <div class="total" id="rHomeScore">0</div>
+      </div>
+    </div>
+    <div class="replay-mid">
+      <div class="replay-diamond" id="rDiamond">
+        <div class="base b2" id="rBase2"></div>
+        <div class="base b1" id="rBase1"></div>
+        <div class="base b3" id="rBase3"></div>
+        <div class="home"></div>
+      </div>
+      <div class="bso-group"><div class="label">出局</div><div class="lamps" id="rLamps"></div></div>
+    </div>
+    <div class="replay-step" id="rStepDesc">比賽開始</div>
+  </div>
+  <div class="board-card" id="rPlayerCard">
+    <input type="range" class="replay-seek" id="rSeek" min="0" max="0" step="1" value="0">
+    <div class="replay-controls">
+      <button id="rPrevBtn" title="上一步">⏮</button>
+      <button id="rPlayBtn" class="play" title="播放 / 暫停">▶</button>
+      <button id="rNextBtn" title="下一步">⏭</button>
+      <span class="counter" id="rCounter">第 0 步 / 共 0 步</span>
+      <span class="replay-speeds">
+        <button data-s="0.5">0.5x</button><button data-s="1" class="on">1x</button><button data-s="2">2x</button>
+      </span>
+    </div>
+  </div>
+  <div class="board-card" id="rTlCard">
+    <div class="tl-head"><b>事件時間軸</b><span id="rFilterNote"></span></div>
+    <div id="rTimeline"></div>
+  </div>
+  <div class="board-note" id="rNotice"></div>
+</section>
+
 <!-- 全壘打特效：煙花畫布 + 大字橫幅（只在看板端使用） -->
 <canvas id="fwCanvas" class="hidden"></canvas>
 <div id="hrBanner">🎉 全壘打！🎉</div>
@@ -279,6 +385,8 @@ const rawRole = (params.get('role') || params.get('r') || '').toLowerCase();
 const role =
   rawRole === 'watch' || rawRole === 'w' || params.has('w') || params.has('watch') ? 'watch' :
   rawRole === 'board' || rawRole === 'b' || params.has('b') || params.has('board') ? 'board' : null;
+// 回放路由：?replay 或 ?r（無值）→ 回放頁；?r=w / ?r=b 仍是手錶 / 看板
+const isReplay = params.has('replay') || (params.has('r') && (params.get('r') === '' || params.get('r') === 'replay'));
 // 場次代碼：?room=game1 或短寫 ?g=game1；不填則預設 game1，所以 ?w 單獨用也行
 const room = ((params.get('room') || params.get('g') || 'game1').trim()) || 'game1';
 const $ = (id) => document.getElementById(id);
@@ -304,6 +412,11 @@ try { bc = new BroadcastChannel('baseball-scoreboard:' + room); } catch (e) {}
 
 /* ---------- 歷史比賽（雲端 games 節點，即時同步） ---------- */
 let gamesList = [];
+function gameKeyOf(g, i) { return g.key != null ? String(g.key) : 'idx' + i; }
+function replayUrl(gameKey) {
+  const roomPart = room === 'game1' ? '' : '&room=' + encodeURIComponent(room);
+  return location.pathname + '?replay&game=' + encodeURIComponent(gameKey) + roomPart;
+}
 function renderGames() {
   const box = $('gamesList'); if (!box) return;
   $('gamesCount').textContent = gamesList.length ? '（' + gamesList.length + ' 場）' : '';
@@ -318,7 +431,11 @@ function renderGames() {
     info.textContent = when + '　' + (s.awayName || '客隊') + ' ' + (s.awayScore || 0) + ' : ' + (s.homeScore || 0) + ' ' + (s.homeName || '主隊');
     const btn = document.createElement('button'); btn.className = 'game-dl'; btn.textContent = '⬇️ JSON';
     btn.onclick = () => downloadJson('bb-score-' + room + '-' + (g.key || i) + '.json', g);
-    row.appendChild(info); row.appendChild(btn);
+    const rb = document.createElement('button'); rb.className = 'game-replay'; rb.textContent = '▶ 回放';
+    rb.onclick = () => { location.href = replayUrl(gameKeyOf(g, i)); };
+    const btns = document.createElement('span'); btns.style.display = 'flex'; btns.style.gap = '6px';
+    btns.appendChild(btn); btns.appendChild(rb);
+    row.appendChild(info); row.appendChild(btns);
     box.appendChild(row);
   });
 }
@@ -334,11 +451,13 @@ async function initSync() {
     } catch (e) {}
     // 測試模式：歷史比賽從本機 localStorage 讀
     try { gamesList = JSON.parse(localStorage.getItem('baseball-scoreboard:games:' + room) || '[]'); } catch (e) {}
+    liveLogLoadMock();
     renderGames();
     window.addEventListener('storage', (e) => {
       if (e.key === storageKey() && e.newValue) {
         try { const parsed = JSON.parse(e.newValue); if (JSON.stringify(parsed) !== JSON.stringify(state)) { state = parsed; renderAll(); } } catch (err) {}
       }
+      if (e.key === liveLogKey()) { liveLogLoadMock(); if (isReplay) renderReplay(); }
     });
     if (bc) bc.onmessage = (e) => {
       if (e.data && JSON.stringify(e.data) !== JSON.stringify(state)) { state = e.data; renderAll(); }
@@ -362,10 +481,27 @@ async function initSync() {
     const gamesRef = dbMod.ref(firebaseDb, 'rooms/' + room + '/games');
     dbMod.onValue(gamesRef, (snap) => {
       const val = snap.val() || {};
-      gamesList = Object.entries(val).map(([key, v]) => ({ key, ...v }))
+      // _live 是進行中比賽的事件紀錄，不是已結束的比賽，歷史清單要跳過
+      gamesList = Object.entries(val).filter(([key]) => key !== '_live').map(([key, v]) => ({ key, ...v }))
         .sort((a, b) => (a.endedAt < b.endedAt ? 1 : -1));
       renderGames();
+      if (isReplay) renderReplay();
     });
+    // 進行中比賽的事件紀錄：看板寫入、回放頁讀取（board / replay 才需要監聽）
+    if (role === 'board' || isReplay) {
+      const liveRef = dbMod.ref(firebaseDb, 'rooms/' + room + '/games/_live');
+      dbMod.onValue(liveRef, (snap) => {
+        const val = snap.val() || {};
+        liveCache.startState = val.startState || null;
+        const evs = val.events || {};
+        // push key 字串排序＝時間順序
+        liveCache.events = Object.entries(evs).map(([key, v]) => ({ key, ...v }))
+          .sort((a, b) => (a.key < b.key ? -1 : 1));
+        liveCacheLoaded = true;
+        if (isReplay) renderReplay();
+        else if (role === 'board') maybeLogEvent();
+      });
+    }
   } catch (e) {
     alert('Firebase 連線失敗，請檢查 firebaseConfig 與網路，暫時改回本機測試模式。');
     console.error(e);
@@ -384,6 +520,217 @@ function saveState(isInitial) {
     firebaseLib.set(firebaseRef, state).catch((e) => console.error('Firebase 寫入失敗', e));
   }
 }
+
+/* ---------- 進行中比賽的事件紀錄（回放用，看板端寫入） ----------
+   存在 rooms/<room>/games/_live（借用 games 節點已開放的讀寫規則，不用改 Firebase rules）：
+   { startState: 回放起點（第一步之前的狀態）, events: { <pushKey>: 事件 } }
+   事件：{t, action, inn, isTop, a, h, outs, bases:[一,二,三], ai, hi, an, hn, runs, rolledBack}
+   看板用 state 的變化偵測新動作（也涵蓋手錶原生 App 的動作）；回滾時把最後未標記的事件標成 rolledBack（不刪除，留著計數）。 */
+let liveCache = { startState: null, events: [] };
+let liveCacheLoaded = false;
+let liveLogPrimed = false, liveLogPrev = null;
+let lastAppendedSig = '', lastAppendedAt = 0;
+function liveLogKey() { return 'baseball-scoreboard:live:' + room; }
+function liveRef() {
+  if (!firebaseLib || !firebaseDb) return null;
+  return firebaseLib.ref(firebaseDb, 'rooms/' + room + '/games/_live');
+}
+function eventFromState(s, action, runs) {
+  return {
+    t: Date.now(), action,
+    inn: s.inning, isTop: s.isTop, a: s.awayScore, h: s.homeScore, outs: s.outs,
+    bases: [!!s.bases.first, !!s.bases.second, !!s.bases.third],
+    ai: (s.awayInnings || []).slice(), hi: (s.homeInnings || []).slice(),
+    an: s.awayName, hn: s.homeName, runs: runs || 0, rolledBack: false
+  };
+}
+function eventSig(e) {
+  return [e.action, e.inn, e.isTop ? 1 : 0, e.a, e.h, e.outs, (e.bases || []).join(''), (e.ai || []).join(','), (e.hi || []).join(','), e.an, e.hn].join('|');
+}
+function stateNoHist(s) { const c = clone(s); delete c.history; return c; }
+function sameGameState(a, b) {
+  return !!(a && b && a.inning === b.inning && a.isTop === b.isTop && a.awayScore === b.awayScore && a.homeScore === b.homeScore
+    && a.outs === b.outs && a.awayName === b.awayName && a.homeName === b.homeName
+    && JSON.stringify(a.awayInnings || []) === JSON.stringify(b.awayInnings || [])
+    && JSON.stringify(a.homeInnings || []) === JSON.stringify(b.homeInnings || [])
+    && !!a.bases.first === !!b.bases.first && !!a.bases.second === !!b.bases.second && !!a.bases.third === !!b.bases.third
+    && a.lastAction === b.lastAction);
+}
+function sameHist(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (!sameGameState(a[i], b[i])) return false;
+  return true;
+}
+function liveLogSaveMock() { try { localStorage.setItem(liveLogKey(), JSON.stringify({ startState: liveCache.startState, events: liveCache.events })); } catch (e) {} }
+function liveLogLoadMock() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(liveLogKey()) || 'null');
+    if (raw) { liveCache.startState = raw.startState || null; liveCache.events = Array.isArray(raw.events) ? raw.events : []; }
+  } catch (e) {}
+  liveCacheLoaded = true;
+}
+function liveLogSetStartState(s) {
+  liveCache.startState = s;
+  if (USE_LOCAL_MOCK) { liveLogSaveMock(); return; }
+  const r = liveRef();
+  if (r) firebaseLib.set(firebaseLib.ref(firebaseDb, 'rooms/' + room + '/games/_live/startState'), s).catch((e) => console.error('startState 寫入失敗', e));
+}
+function liveLogAppendRaw(ev) {
+  if (USE_LOCAL_MOCK) {
+    liveCache.events.push({ key: 'm' + Date.now() + Math.random().toString(36).slice(2, 6), ...ev });
+    liveLogSaveMock();
+    return;
+  }
+  const r = liveRef();
+  if (!r || !firebaseLib) return;
+  firebaseLib.push(firebaseLib.ref(firebaseDb, 'rooms/' + room + '/games/_live/events'), ev).catch((e) => console.error('事件寫入失敗', e));
+}
+function liveLogAppend(ev) {
+  // 多台看板同時開著時，同一動作可能在幾秒內被重複寫入：特徵相同就跳過
+  const sig = eventSig(ev);
+  if (sig === lastAppendedSig && Date.now() - lastAppendedAt < 10000) return;
+  const last = liveCache.events[liveCache.events.length - 1];
+  if (last && eventSig(last) === sig && Date.now() - (last.t || 0) < 10000) return;
+  if (!liveCache.startState && state.history.length) {
+    // 第一筆事件：起點就是動作前的快照（history 最後一筆）
+    const pre = state.history[state.history.length - 1];
+    liveLogSetStartState({
+      inn: pre.inning, isTop: pre.isTop, a: pre.awayScore, h: pre.homeScore, outs: pre.outs,
+      bases: [!!pre.bases.first, !!pre.bases.second, !!pre.bases.third],
+      ai: (pre.awayInnings || []).slice(), hi: (pre.homeInnings || []).slice(), an: pre.awayName, hn: pre.homeName
+    });
+  }
+  lastAppendedSig = sig; lastAppendedAt = Date.now();
+  liveLogAppendRaw(ev);
+}
+function markLiveEventRolledBack(ev) {
+  ev.rolledBack = true;
+  if (USE_LOCAL_MOCK) { liveLogSaveMock(); return; }
+  const r = liveRef();
+  if (r && firebaseLib && ev.key) firebaseLib.update(firebaseLib.ref(firebaseDb, 'rooms/' + room + '/games/_live/events/' + ev.key), { rolledBack: true }).catch((e) => console.error('回滾標記失敗', e));
+}
+function liveLogMarkRolledBack(n) {
+  if (n <= 0) return;
+  let marked = 0;
+  for (let i = liveCache.events.length - 1; i >= 0 && marked < n; i--) {
+    if (liveCache.events[i].rolledBack) continue;
+    markLiveEventRolledBack(liveCache.events[i]);
+    marked++;
+  }
+}
+function liveLogClear() {
+  liveCache = { startState: null, events: [] };
+  if (USE_LOCAL_MOCK) { try { localStorage.removeItem(liveLogKey()); } catch (e) {} return; }
+  const r = liveRef();
+  if (r && firebaseLib) firebaseLib.set(r, null).catch((e) => console.error('live 紀錄清除失敗', e));
+}
+/* 從 state.history 推導事件：history[i]（i>=1）是第 i 個動作「後」的狀態、lastAction 就是那個動作；
+   history[0] 是回放起點（不是事件）。目前狀態本身就是最後一個動作的結果。 */
+function deriveEventsFromHistory() {
+  const h = state.history || [];
+  const cands = [];
+  for (let i = 1; i < h.length; i++) {
+    const s = h[i], pre = h[i - 1];
+    if (!s.lastAction || s.lastAction.indexOf('🏁') === 0) continue;
+    cands.push(eventFromState(s, s.lastAction, (s.awayScore + s.homeScore) - ((pre.awayScore || 0) + (pre.homeScore || 0))));
+  }
+  const la = state.lastAction || '';
+  if (la && la.indexOf('🏁') !== 0 && la !== '重設比賽') {
+    const pre = h[h.length - 1];
+    if (pre) cands.push(eventFromState(state, la, (state.awayScore + state.homeScore) - ((pre.awayScore || 0) + (pre.homeScore || 0))));
+  }
+  let startState = null;
+  if (h.length) {
+    const s = h[0];
+    startState = { inn: s.inning, isTop: s.isTop, a: s.awayScore, h: s.homeScore, outs: s.outs,
+      bases: [!!s.bases.first, !!s.bases.second, !!s.bases.third],
+      ai: (s.awayInnings || []).slice(), hi: (s.homeInnings || []).slice(), an: s.awayName, hn: s.homeName };
+  }
+  return { events: cands, startState };
+}
+function backfillLiveLog() {
+  // 看板載入時補齊：把 history 裡還沒進 live 紀錄的步數補進去（最多 15 步）
+  const d = deriveEventsFromHistory();
+  const cands = d.events;
+  if (!cands.length && !d.startState) return;
+  const candSigs = new Set(cands.map(eventSig));
+  const existing = liveCache.events;
+  const overlap = existing.some((e) => !e.rolledBack && candSigs.has(eventSig(e)));
+  if (existing.length && !overlap) {
+    // live 紀錄是上一場殘留的（重設時沒清到），先清空再重記
+    liveLogClear();
+  }
+  if (!liveCache.startState && d.startState) liveLogSetStartState(d.startState);
+  const oldLen = liveCache.events.length;
+  let lastMatch = -1;
+  liveCache.events.forEach((e, i) => { if (!e.rolledBack && candSigs.has(eventSig(e))) lastMatch = i; });
+  const seen = new Set(liveCache.events.filter((e) => !e.rolledBack).map(eventSig));
+  for (const c of cands) {
+    if (!seen.has(eventSig(c))) { liveLogAppendRaw(c); seen.add(eventSig(c)); }
+  }
+  // 收尾：live 紀錄裡有、但現在 history 已沒有的步數，就是關板期間被回滾掉的 → 標成誤按
+  if (lastMatch >= 0) {
+    for (let i = oldLen - 1; i > lastMatch; i--) {
+      const e = liveCache.events[i];
+      if (e && !e.rolledBack) markLiveEventRolledBack(e);
+    }
+  }
+}
+function maybeLogEvent() {
+  // 只在看板端記錄（手錶原生 App 的動作也會經 onValue 進來，一併記下）
+  if (role !== 'board') return;
+  const cur = state;
+  const curKey = (cur.history || []).length + '|' + cur.lastAction;
+  if (!liveLogPrimed) {
+    if (!liveCacheLoaded) { liveLogPrev = clone(cur); return; } // 等 _live 載入再補齊，避免重複寫入
+    liveLogPrimed = true;
+    if ((cur.lastAction || '').indexOf('🏁') === 0) {
+      // 比賽已結束：事件已在該場存檔裡，_live 不該留這場的殘留
+      if (liveCache.events.length || liveCache.startState) liveLogClear();
+      liveLogPrev = clone(cur); return;
+    }
+    if (cur.lastAction === '重設比賽') {
+      if (liveCache.events.length || liveCache.startState) liveLogClear();
+      liveLogPrev = clone(cur); return;
+    }
+    backfillLiveLog();
+    liveLogPrev = clone(cur);
+    return;
+  }
+  const prev = liveLogPrev;
+  liveLogPrev = clone(cur);
+  if (!prev) return;
+  if (curKey === ((prev.history || []).length + '|' + prev.lastAction)) return;
+  // 重設比賽：清空 live 紀錄，新比賽重新開始記
+  if (cur.lastAction === '重設比賽' && (cur.history || []).length === 0) {
+    if (liveCache.events.length || liveCache.startState) liveLogClear();
+    return;
+  }
+  const prevH = prev.history || [], curH = cur.history || [];
+  if (sameHist(curH, prevH)) return; // 只有 lastAction 文字改變（例如結束存檔確認），不是比賽動作
+  const dLen = curH.length - prevH.length;
+  if (dLen < 0) {
+    // 回滾：新狀態就是舊 history 裡的某個快照，算出被撤銷的步數
+    const curNoHist = stateNoHist(cur);
+    let j = -1;
+    for (let i = prevH.length - 1; i >= 0; i--) { if (sameGameState(prevH[i], curNoHist)) { j = i; break; } }
+    if (j >= 0) liveLogMarkRolledBack(prevH.length - j);
+    else backfillLiveLog();
+    return;
+  }
+  if (dLen === 1 || (dLen === 0 && curH.length > 0 && sameGameState(curH[curH.length - 1], stateNoHist(prev)))) {
+    // 新動作（長度相等是 15 步上限被截斷的情況）：最後一個快照就是動作前的狀態
+    const action = cur.lastAction || '';
+    if (!action || action.indexOf('🏁') === 0) return; // 結束比賽的標記不是比賽動作
+    const pre = curH[curH.length - 1] || { awayScore: 0, homeScore: 0 };
+    const runs = (cur.awayScore + cur.homeScore) - ((pre.awayScore || 0) + (pre.homeScore || 0));
+    liveLogAppend(eventFromState(cur, action, runs));
+    return;
+  }
+  // 長度一次跳多步（或無法歸類的變化）：用 history 重新對齊補齊
+  backfillLiveLog();
+}
+
 
 /* ---------- 核心規則 ---------- */
 function pushHistory() {
@@ -465,6 +812,7 @@ function doUndo() {
   saveState(); renderAll();
 }
 function doReset() {
+  liveLogClear(); // 新比賽重新開始記事件
   const names = { awayName: state.awayName, homeName: state.homeName };
   state = defaultState();
   state.awayName = names.awayName; state.homeName = names.homeName;
@@ -475,7 +823,17 @@ function doReset() {
 /* ---------- 結束比賽：把整場 raw data 存下來 ---------- */
 function buildGameArchive() {
   // raw data 就是整份 state：隊名、比分、各局得分、出局、壘包、上一步、15 步回滾歷史全在裡面
-  return { room, endedAt: new Date().toISOString(), state: clone(state) };
+  // 加上回放用的事件紀錄（rolledBack 的誤按也留著，回放頁會過濾並顯示數量）
+  let events = liveCache.events.map((e) => { const { key, ...rest } = e; return rest; });
+  let startState = liveCache.startState || null;
+  if (!events.length && (state.history || []).length) {
+    // 保底：live 紀錄還沒載入時，從 history 推導最近 15 步
+    const d = deriveEventsFromHistory();
+    events = d.events; startState = d.startState;
+  }
+  const archive = { room, endedAt: new Date().toISOString(), state: clone(state), events, startState };
+  if (startState && (startState.inn !== 1 || !startState.isTop)) archive.partialFrom = startState.inn + '局' + (startState.isTop ? '上' : '下');
+  return archive;
 }
 function downloadJson(filename, data) {
   try {
@@ -490,6 +848,7 @@ function downloadJson(filename, data) {
 }
 function endGame() {
   const archive = buildGameArchive();
+  liveLogClear(); // 事件已收進存檔，live 紀錄清空，下一場重新開始記
   const d = new Date(), pad = (n) => String(n).padStart(2, '0');
   const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
   // 1) 本機歷史：存在這台 iPad 的 localStorage，最近 20 場
@@ -723,6 +1082,7 @@ function renderAll() {
   $('bRoom').textContent = '場次：' + room;
   $('bMode').textContent = mode;
   maybePlayEventSound();
+  maybeLogEvent();
 }
 function renderLamps(id, count, max, cls) {
   const box = $(id); if (!box) return;
@@ -858,8 +1218,190 @@ function bindBoard() {
   requestWakeLock();
 }
 
+
+/* ---------- 比賽回放（?replay / ?r，只讀、絕不寫回 live 分數） ---------- */
+let replayGameKey = params.get('game') || '';
+let replayIdx = 0, replayPlaying = false, replayTimer = null, replaySpeed = 1;
+function replayVisibleEvents(all) { return (all || []).filter((e) => !e.rolledBack); }
+function replayArchiveByKey(key) {
+  if (key === 'live') {
+    const all = liveCache.events;
+    return { key: 'live', label: '進行中的比賽', events: replayVisibleEvents(all), startState: liveCache.startState,
+      filtered: all.length - replayVisibleEvents(all).length, partial: false, partialFrom: '' };
+  }
+  if (key && key.indexOf('idx') === 0) {
+    // 測試模式：localStorage 歷史用索引選場
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('baseball-scoreboard:games:' + room) || '[]'); } catch (e) {}
+    const g = list[+key.slice(3)];
+    return g ? archiveToReplay(g, key) : null;
+  }
+  const g = gamesList.find((x) => String(x.key) === String(key));
+  return g ? archiveToReplay(g, key) : null;
+}
+function archiveToReplay(g, key) {
+  const s = g.state || {};
+  const all = Array.isArray(g.events) ? g.events : [];
+  const d = new Date(g.endedAt || 0), pad = (n) => String(n).padStart(2, '0');
+  const when = isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const partial = !!(g.partialFrom || (g.startState && (g.startState.inn !== 1 || !g.startState.isTop)));
+  return {
+    key, label: when + '　' + (s.awayName || '客隊') + ' ' + (s.awayScore || 0) + ' : ' + (s.homeScore || 0) + ' ' + (s.homeName || '主隊'),
+    events: replayVisibleEvents(all), startState: g.startState || null,
+    filtered: all.length - replayVisibleEvents(all).length, partial,
+    partialFrom: g.partialFrom || (g.startState ? g.startState.inn + '局' + (g.startState.isTop ? '上' : '下') : ''),
+    finalNames: { an: s.awayName, hn: s.homeName }
+  };
+}
+function replayCurrent() {
+  let key = replayGameKey;
+  if (!key) {
+    // 預設：有進行中比賽就開進行中，否則開最新一場已結束的
+    key = liveCache.events.length ? 'live' : (gamesList.length ? gameKeyOf(gamesList[0], 0) : 'live');
+  }
+  const g = replayArchiveByKey(key);
+  if (g) return g;
+  // 指定的場次還沒載入（games 監聽還沒回來）→ 先回傳空殼，等資料到再重繪
+  return { key, label: '載入中…', events: [], startState: null, filtered: 0, partial: false, partialFrom: '', loading: true };
+}
+function replayStateAt(g, idx) {
+  if (idx === 0) {
+    const s = g.startState;
+    if (s) return { inn: s.inn, isTop: s.isTop, a: s.a, h: s.h, outs: s.outs, bases: s.bases, an: s.an, hn: s.hn };
+    return { inn: 1, isTop: true, a: 0, h: 0, outs: 0, bases: [false, false, false], an: null, hn: null };
+  }
+  const e = g.events[idx - 1];
+  return { inn: e.inn, isTop: e.isTop, a: e.a, h: e.h, outs: e.outs, bases: e.bases, an: e.an, hn: e.hn, action: e.action, runs: e.runs || 0 };
+}
+function replayNames(g, idx) {
+  const st = replayStateAt(g, idx);
+  if (st.an || st.hn) return { an: st.an, hn: st.hn };
+  if (g.key === 'live') return { an: state.awayName, hn: state.homeName };
+  if (g.finalNames) return g.finalNames;
+  const first = g.events[0];
+  return first ? { an: first.an, hn: first.hn } : { an: null, hn: null };
+}
+function renderReplay() {
+  if (!isReplay) return;
+  const g = replayCurrent();
+  const n = g.events.length;
+  if (replayIdx > n) replayIdx = n;
+  // 選比賽
+  const pk = $('rPicker');
+  pk.innerHTML = '';
+  const liveItem = { key: 'live', label: '進行中的比賽', live: true };
+  const items = [liveItem].concat(gamesList.map((x, i) => {
+    const s = x.state || {};
+    const d = new Date(x.endedAt || 0), pad = (n2) => String(n2).padStart(2, '0');
+    const when = isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return { key: gameKeyOf(x, i), label: when + '　' + (s.awayName || '客隊') + ' ' + (s.awayScore || 0) + ' : ' + (s.homeScore || 0) + ' ' + (s.homeName || '主隊') };
+  }));
+  items.forEach((item) => {
+    const b = document.createElement('button');
+    b.className = item.key === g.key ? 'on' : '';
+    let html = escapeHtml(item.label);
+    if (item.live) {
+      const cnt = replayVisibleEvents(liveCache.events).length;
+      html += '<small>' + escapeHtml(cnt ? '第 ' + cnt + ' 步 · ' + state.awayName + ' ' + state.awayScore + ' : ' + state.homeScore + ' ' + state.homeName : '還沒有事件') + '</small>';
+    }
+    b.innerHTML = html;
+    b.onclick = () => { replayPause(); replayIdx = 0; replayGameKey = item.key; renderReplay(); };
+    pk.appendChild(b);
+  });
+  $('rSub').textContent = '場次：' + room + ' · ' + g.label;
+  const empty = !g.loading && n === 0;
+  $('rBoardCard').classList.toggle('hidden', empty);
+  $('rPlayerCard').classList.toggle('hidden', empty);
+  $('rTlCard').classList.toggle('hidden', empty);
+  if (g.loading) { $('rNotice').textContent = '載入中…'; return; }
+  if (empty) {
+    $('rNotice').innerHTML = g.key === 'live'
+      ? '進行中的比賽還沒有事件，開始打第一球後就能在這裡回放。'
+      : '這場沒有事件紀錄，無法回放。<br>（回放功能上線後打的比賽才有逐筆紀錄）';
+    return;
+  }
+  // 迷你計分板
+  const st = replayStateAt(g, replayIdx);
+  const names = replayNames(g, replayIdx);
+  $('rAwayName').textContent = names.an || '客隊';
+  $('rHomeName').textContent = names.hn || '主隊';
+  $('rAwayScore').textContent = st.a;
+  $('rHomeScore').textContent = st.h;
+  $('rInning').textContent = st.inn + '局';
+  $('rHalf').textContent = st.isTop ? '▲ 上半局' : '▼ 下半局';
+  $('rBase1').classList.toggle('on', !!(st.bases && st.bases[0]));
+  $('rBase2').classList.toggle('on', !!(st.bases && st.bases[1]));
+  $('rBase3').classList.toggle('on', !!(st.bases && st.bases[2]));
+  renderLamps('rLamps', st.outs, 2, 'on-o');
+  if (replayIdx === 0) {
+    $('rStepDesc').innerHTML = '比賽開始' + (g.partial ? ' <span class="note">（回放從 ' + escapeHtml(g.partialFrom) + ' 開始，更早的沒有紀錄）</span>' : '');
+  } else {
+    let t = '第 ' + replayIdx + ' 步 · ' + st.inn + '局' + (st.isTop ? '上' : '下') + ' · ' + escapeHtml(st.action);
+    if (st.runs > 0) t += ' <span class="runs">得 ' + st.runs + ' 分</span>';
+    $('rStepDesc').innerHTML = t;
+  }
+  $('rCounter').textContent = '第 ' + replayIdx + ' 步 / 共 ' + n + ' 步';
+  const seek = $('rSeek');
+  seek.max = n; seek.value = replayIdx;
+  // 事件時間軸（rolledBack 的步數不出現，只顯示數量）
+  $('rFilterNote').textContent = g.filtered > 0 ? '已過濾 ' + g.filtered + ' 次誤按（回滾）' : '沒有誤按';
+  const tl = $('rTimeline');
+  tl.innerHTML = '';
+  g.events.forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'tl-row' + (i + 1 === replayIdx ? ' cur' : '');
+    const badge = e.runs > 0 ? '<span class="badge">得 ' + e.runs + ' 分</span>' : (e.action === '雙殺' ? '<span class="badge dp">雙殺</span>' : '');
+    row.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="act">' + escapeHtml(e.inn + '局' + (e.isTop ? '上' : '下') + ' · ' + e.action) + '</span>' + badge + '<span class="sc">' + e.a + ' : ' + e.h + '</span>';
+    row.onclick = () => { replayPause(); replayIdx = i + 1; renderReplay(); };
+    tl.appendChild(row);
+  });
+  $('rNotice').textContent = g.partial ? '回放從 ' + g.partialFrom + ' 開始，更早的沒有紀錄。' : '';
+}
+function replayPlay() {
+  const g = replayCurrent();
+  if (replayIdx >= g.events.length) replayIdx = 0;
+  replayPlaying = true; $('rPlayBtn').textContent = '⏸';
+  replayTimer = setInterval(() => {
+    if (replayIdx >= replayCurrent().events.length) { replayPause(); return; }
+    replayIdx++; renderReplay();
+    if (replayIdx >= replayCurrent().events.length) replayPause();
+  }, 1800 / replaySpeed);
+}
+function replayPause() {
+  replayPlaying = false;
+  const b = $('rPlayBtn'); if (b) b.textContent = '▶';
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+}
+function replayStep(d) { replayPause(); const n = replayCurrent().events.length; replayIdx = Math.max(0, Math.min(n, replayIdx + d)); renderReplay(); }
+function bindReplay() {
+  $('rPlayBtn').onclick = () => (replayPlaying ? replayPause() : replayPlay());
+  $('rPrevBtn').onclick = () => replayStep(-1);
+  $('rNextBtn').onclick = () => replayStep(1);
+  $('rSeek').oninput = (e) => { replayPause(); replayIdx = +e.target.value; renderReplay(); };
+  document.querySelectorAll('.replay-speeds button').forEach((b) => {
+    b.onclick = () => {
+      replaySpeed = +b.dataset.s;
+      document.querySelectorAll('.replay-speeds button').forEach((x) => x.classList.toggle('on', x === b));
+      if (replayPlaying) { replayPause(); replayPlay(); }
+    };
+  });
+  $('rBackBtn').onclick = () => { location.href = location.pathname + '?b' + (room === 'game1' ? '' : '&room=' + encodeURIComponent(room)); };
+  $('rShareBtn').onclick = async () => {
+    const g = replayCurrent();
+    const url = location.origin + replayUrl(g.key);
+    try {
+      await navigator.clipboard.writeText(url);
+      $('rShareBtn').textContent = '✅ 已複製連結';
+      setTimeout(() => { $('rShareBtn').textContent = '🔗 分享回放'; }, 2000);
+    } catch (e) {
+      prompt('複製這個回放連結分享給朋友：', url);
+    }
+  };
+  renderReplay();
+}
+
 /* ---------- 路由 ---------- */
-function show(id) { ['home', 'watch', 'board'].forEach((k) => $(k).classList.toggle('hidden', k !== id)); }
+function show(id) { ['home', 'watch', 'board', 'replay'].forEach((k) => $(k).classList.toggle('hidden', k !== id)); }
 function go(r) {
   const code = ($('roomInput').value || 'game1').trim() || 'game1';
   const short = r === 'board' ? 'b' : 'w';
@@ -872,7 +1414,8 @@ $('goWatch').onclick = () => go('watch');
 $('roomInput').value = room;
 $('homeMode').textContent = USE_LOCAL_MOCK ? '目前為測試模式（localStorage 同步）。' : '目前為 Firebase 雲端同步模式。';
 
-if (role === 'watch') { document.title = '棒球計分板'; show('watch'); bindWatch(); }
+if (isReplay) { document.title = '比賽回放 · Nexse • Rally Base'; show('replay'); bindReplay(); }
+else if (role === 'watch') { document.title = '棒球計分板'; show('watch'); bindWatch(); }
 else if (role === 'board') { show('board'); bindBoard(); }
 else { show('home'); }
 
