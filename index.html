@@ -195,6 +195,8 @@
   .tl-row .badge.dp{color:#fbbf24;border-color:rgba(251,191,36,.5)}
   .tl-row .sc{color:#cbd5e1;white-space:nowrap}
   .game-replay{padding:6px 10px;border-radius:8px;background:rgba(37,99,235,.45);color:#fff;border:1px solid rgba(96,165,250,.6);font-size:13px;font-weight:700}
+  .game-del{padding:6px 10px;border-radius:8px;background:rgba(127,29,29,.35);color:#fca5a5;border:1px solid rgba(248,113,113,.45);font-size:13px;font-weight:700}
+  .game-del.armed{background:rgba(220,38,38,.75);color:#fff;border-color:#ef4444}
   .replay-empty{text-align:center;color:#9aa7b8;padding:28px 10px;font-size:15px;line-height:1.8}
   @media (max-width:520px){
     #replay{padding:10px}
@@ -417,6 +419,26 @@ function replayUrl(gameKey) {
   const roomPart = room === 'game1' ? '' : '&room=' + encodeURIComponent(room);
   return location.pathname + '?replay&game=' + encodeURIComponent(gameKey) + roomPart;
 }
+function deleteGame(g, i, btn) {
+  // 本機歷史：用 endedAt 對上同一場（雲端與本機存的是同一份 archive）
+  try {
+    const key = 'baseball-scoreboard:games:' + room;
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    const kept = list.filter((a) => a.endedAt !== g.endedAt);
+    if (kept.length !== list.length) localStorage.setItem(key, JSON.stringify(kept));
+  } catch (e) { console.warn('本機歷史刪除失敗', e); }
+  if (USE_LOCAL_MOCK) {
+    gamesList.splice(i, 1);
+    try { localStorage.setItem('baseball-scoreboard:games:' + room, JSON.stringify(gamesList)); } catch (e) {}
+    renderGames();
+    return;
+  }
+  // 雲端：刪掉 rooms/<場次>/games/<時間戳>，監聽會自動重畫清單
+  if (firebaseLib && firebaseDb && g.key != null) {
+    firebaseLib.set(firebaseLib.ref(firebaseDb, 'rooms/' + room + '/games/' + g.key), null)
+      .catch((e) => { console.error('雲端刪除失敗', e); if (btn) { btn.textContent = '刪除失敗'; setTimeout(() => { btn.textContent = '🗑️ 刪除'; btn.classList.remove('armed'); }, 3000); } });
+  }
+}
 function renderGames() {
   const box = $('gamesList'); if (!box) return;
   $('gamesCount').textContent = gamesList.length ? '（' + gamesList.length + ' 場）' : '';
@@ -433,8 +455,19 @@ function renderGames() {
     btn.onclick = () => downloadJson('bb-score-' + room + '-' + (g.key || i) + '.json', g);
     const rb = document.createElement('button'); rb.className = 'game-replay'; rb.textContent = '▶ 回放';
     rb.onclick = () => { location.href = replayUrl(gameKeyOf(g, i)); };
+    const del = document.createElement('button'); del.className = 'game-del'; del.textContent = '🗑️ 刪除';
+    let delArmed = false, delTimer = null;
+    del.onclick = () => {
+      if (!delArmed) {
+        delArmed = true; del.textContent = '確定刪除？'; del.classList.add('armed');
+        delTimer = setTimeout(() => { delArmed = false; del.textContent = '🗑️ 刪除'; del.classList.remove('armed'); }, 3000);
+        return;
+      }
+      clearTimeout(delTimer);
+      deleteGame(g, i, del);
+    };
     const btns = document.createElement('span'); btns.style.display = 'flex'; btns.style.gap = '6px';
-    btns.appendChild(btn); btns.appendChild(rb);
+    btns.appendChild(btn); btns.appendChild(rb); btns.appendChild(del);
     row.appendChild(info); row.appendChild(btns);
     box.appendChild(row);
   });
