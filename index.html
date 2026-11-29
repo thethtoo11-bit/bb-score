@@ -34,7 +34,12 @@
   .watch-status .line2{font-size:15px;color:#fbbf24;margin-top:4px;font-weight:500}
   .watch-status .line3{font-size:17px;margin-top:4px;font-weight:500;letter-spacing:.04em}
   .watch-room{text-align:center;font-size:12px;color:#7d8aa0;margin-bottom:10px}
-  .big-btn{display:block;width:100%;padding:18px 10px;border-radius:18px;font-size:24px;font-weight:700;margin:8px 0;color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+  .big-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:96px;padding:10px 6px;border-radius:18px;font-size:26px;font-weight:700;margin:0;color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+  /* 手錶按鍵兩欄格：第一排一壘/二壘，第二排出局整排加寬，第三排全壘打縮小+雙殺 */
+  .watch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  .watch-grid .btn-out{grid-column:1 / -1;height:88px}
+  .watch-grid .btn-dp{height:76px}
+  .watch-grid .btn-hr{height:60px;font-size:19px;width:88%;justify-self:center;align-self:center}
   .big-btn small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:2px}
   .big-btn:active{transform:scale(.97);filter:brightness(1.15)}
   .btn-strike{background:rgba(250,204,21,.55);color:#111}
@@ -173,11 +178,13 @@
   </div>
   <div class="watch-room" id="wRoom">場次：game1 · 測試模式</div>
   <div class="last-action" id="wLastAction">還沒有操作</div>
-  <button class="big-btn btn-single" id="btnSingle">一壘安打<small>打者上一壘，跑者推進 1 壘</small></button>
-  <button class="big-btn btn-double" id="btnDouble">二壘安打<small>打者上二壘，跑者推進 2 壘</small></button>
-  <button class="big-btn btn-hr" id="btnHR">全壘打<small>全員得分，清空壘包</small></button>
-  <button class="big-btn btn-out" id="btnOut">出局<small>出局 +1，跑者保持原位</small></button>
-  <button class="big-btn btn-dp" id="btnDP">雙殺<small>出局 +2，殺最靠近本壘的跑者</small></button>
+  <div class="watch-grid">
+    <button class="big-btn btn-single" id="btnSingle">一壘安打<small>打者上一壘，跑者推進 1 壘</small></button>
+    <button class="big-btn btn-double" id="btnDouble">二壘安打<small>打者上二壘，跑者推進 2 壘</small></button>
+    <button class="big-btn btn-out" id="btnOut">出局<small>出局 +1，跑者保持原位</small></button>
+    <button class="big-btn btn-hr" id="btnHR">全壘打<small>全員得分，清空壘包</small></button>
+    <button class="big-btn btn-dp" id="btnDP">雙殺<small>出局 +2，殺最靠近本壘的跑者</small></button>
+  </div>
   <button class="btn-rollback" id="btnRollback" disabled>↩️ 回滾上一步</button>
   <div class="watch-label">壘包（點一下切換有人 / 無人）</div>
   <div class="diamond" id="wDiamond">
