@@ -706,6 +706,11 @@ function maybeLogEvent() {
     if (liveCache.events.length || liveCache.startState) liveLogClear();
     return;
   }
+  // 結束比賽後歸零：lastAction 是 🏁 存檔訊息、history 已清空，不是回滾也不是新動作
+  if ((cur.lastAction || '').indexOf('🏁') === 0 && (cur.history || []).length === 0) {
+    if (liveCache.events.length || liveCache.startState) liveLogClear();
+    return;
+  }
   const prevH = prev.history || [], curH = cur.history || [];
   if (sameHist(curH, prevH)) return; // 只有 lastAction 文字改變（例如結束存檔確認），不是比賽動作
   const dLen = curH.length - prevH.length;
@@ -867,7 +872,12 @@ function endGame() {
       .then(() => { state.lastAction = '🏁 比賽結束，已存檔（雲端＋JSON）'; saveState(); renderAll(); })
       .catch((e) => { console.error('雲端存檔失敗', e); state.lastAction = '🏁 比賽結束，已存檔（JSON 已下載，雲端失敗）'; saveState(); renderAll(); });
   }
-  mutate(() => {}, '🏁 比賽結束，已存檔' + (ok ? '（JSON 已下載）' : '（下載失敗，請再按一次）'));
+  // 結束後回到 0:0、開新局（隊名保留；比分、局數、出局、壘包、回滾歷史全部歸零）
+  const names = { awayName: state.awayName, homeName: state.homeName };
+  state = defaultState();
+  state.awayName = names.awayName; state.homeName = names.homeName;
+  state.lastAction = '🏁 比賽結束，已存檔' + (ok ? '（JSON 已下載）' : '（下載失敗，請再按一次）');
+  saveState(); renderAll();
 }
 
 /* ---------- 全壘打特效（只在看板端，純程式碼：Canvas 煙花 + WebAudio 合成歡呼，不用圖片/音檔） ---------- */
@@ -1190,7 +1200,7 @@ function bindBoard() {
   let endArmed = false, endTimer = null;
   $('endGameBtn').onclick = () => {
     if (!endArmed) {
-      endArmed = true; $('endGameBtn').textContent = '⚠️ 確定結束並存檔？'; $('endGameBtn').classList.add('armed');
+      endArmed = true; $('endGameBtn').textContent = '⚠️ 確定結束？存檔後歸零'; $('endGameBtn').classList.add('armed');
       endTimer = setTimeout(() => { endArmed = false; $('endGameBtn').textContent = '🏁 結束比賽'; $('endGameBtn').classList.remove('armed'); }, 3000);
       return;
     }
