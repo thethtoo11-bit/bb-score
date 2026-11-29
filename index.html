@@ -29,22 +29,24 @@
   .home-hint{font-size:13px;color:#7d8aa0;max-width:420px;line-height:1.6}
   /* ---------- 手錶 ---------- */
   #watch{max-width:400px;margin:0 auto;min-height:100vh;padding:10px 12px 16px;background:transparent}
-  .watch-status{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;text-align:center;margin-bottom:10px;box-shadow:0 8px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
-  .watch-status .line1{font-size:19px;font-weight:500;letter-spacing:.08em}
-  .watch-status .line2{font-size:15px;color:#fbbf24;margin-top:4px;font-weight:500}
-  .watch-status .line3{font-size:17px;margin-top:4px;font-weight:500;letter-spacing:.04em}
+  .watch-status{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 12px 10px;text-align:center;margin-bottom:10px;box-shadow:0 8px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+  .watch-status .line-score{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:8px}
+  .watch-status .w-name{font-size:18px;font-weight:500;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .watch-status .w-away{color:#fde68a}
+  .watch-status .w-home{color:#bfdbfe}
+  .watch-status .w-num{font-size:34px;font-weight:300;line-height:1}
+  .watch-status .w-colon{font-size:24px;color:#94a3b8}
+  .watch-status .line-info{font-size:15px;color:#9aa7b8;margin-top:6px;font-weight:500;letter-spacing:.06em}
   .watch-room{text-align:center;font-size:12px;color:#7d8aa0;margin-bottom:10px}
-  .big-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:96px;padding:10px 6px;border-radius:18px;font-size:26px;font-weight:700;margin:0;color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+  .big-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:96px;padding:10px 6px;border-radius:18px;font-size:26px;font-weight:700;letter-spacing:.06em;margin:0;color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
   /* 手錶按鍵兩欄格：第一排一壘/二壘，第二排出局整排加寬，第三排全壘打縮小+雙殺 */
-  .watch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-  .watch-grid .btn-out{grid-column:1 / -1;height:88px}
-  .watch-grid .btn-dp{height:76px}
-  .watch-grid .btn-hr{height:60px;font-size:19px;width:88%;justify-self:center;align-self:center}
-  .big-btn small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:2px}
+  .watch-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+  .watch-grid .btn-single{height:175px;font-size:40px}
+  .watch-grid .btn-out{height:175px;font-size:40px}
   .big-btn:active{transform:scale(.97);filter:brightness(1.15)}
   .btn-strike{background:rgba(250,204,21,.55);color:#111}
   .btn-ball{background:rgba(74,222,128,.5)}
-  .btn-out{background:rgba(248,113,113,.5)}
+  .btn-out{background:linear-gradient(180deg,rgba(235,128,128,.85),rgba(178,74,74,.85))}
   .btn-score{background:rgba(96,165,250,.5);color:#fff}
   .watch-label{text-align:center;font-size:13px;color:#9aa7b8;margin:14px 0 6px;font-weight:500;letter-spacing:.1em}
   /* 菱形壘包 */
@@ -56,12 +58,12 @@
   .diamond .b3{top:48px;left:0}
   .diamond .home{position:absolute;bottom:0;left:48px;width:36px;height:36px;transform:rotate(45deg);border-radius:7px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.35)}
   .diamond .base-label{position:absolute;font-size:11px;color:#9aa7b8;font-weight:700}
-  .btn-single{background:rgba(34,197,94,.55)}
-  .btn-double{background:rgba(59,130,246,.55)}
-  .btn-hr{background:rgba(250,204,21,.72);color:#111}
-  .btn-dp{background:rgba(192,132,252,.5)}
+  .btn-single{background:linear-gradient(180deg,rgba(52,199,112,.85),rgba(22,133,74,.85))}
+  .btn-double{background:linear-gradient(180deg,rgba(74,144,246,.85),rgba(29,78,216,.85))}
+  .btn-hr{background:linear-gradient(180deg,rgba(250,204,21,.9),rgba(234,179,8,.9));color:#111}
+  .btn-dp{background:linear-gradient(180deg,rgba(168,126,240,.85),rgba(124,58,237,.85))}
   .last-action{text-align:center;font-size:14px;color:#fbbf24;font-weight:500;min-height:20px;margin:8px 0 2px}
-  .btn-rollback{display:block;width:100%;padding:18px 10px;border-radius:18px;font-size:22px;font-weight:700;margin:8px 0 4px;background:rgba(245,158,11,.6);color:#fff;border:1px solid rgba(253,230,138,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+  .btn-rollback{display:block;width:100%;padding:18px 10px;border-radius:18px;font-size:22px;font-weight:700;margin:8px 0 4px;background:linear-gradient(180deg,rgba(251,191,36,.85),rgba(217,119,6,.85));color:#fff;border:1px solid rgba(253,230,138,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
   .btn-rollback:disabled{opacity:.35}
   .btn-rollback:active{transform:scale(.97)}
   .watch-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -225,20 +227,19 @@
 <!-- 手錶控制端 -->
 <section id="watch" class="hidden">
   <div class="watch-status">
-    <div class="line1" id="wInning">1局上</div>
-    <div class="line2" id="wCount">出局 0 個</div>
-    <div class="line3" id="wScore">客 0 : 0 主</div>
+    <div class="line-score"><span class="w-name w-away" id="wAwayName">客</span><span class="w-num" id="wAwayScore">0</span><span class="w-colon">:</span><span class="w-num" id="wHomeScore">0</span><span class="w-name w-home" id="wHomeName">主</span></div>
+    <div class="line-info"><span id="wInning">1局上</span> · <span id="wCount">出局 0 個</span></div>
   </div>
-  <div class="watch-room" id="wRoom">場次：game1 · 測試模式</div>
-  <div class="last-action" id="wLastAction">還沒有操作</div>
   <div class="watch-grid">
-    <button class="big-btn btn-single" id="btnSingle">一壘安打<small>打者上一壘，跑者推進 1 壘</small></button>
-    <button class="big-btn btn-double" id="btnDouble">二壘安打<small>打者上二壘，跑者推進 2 壘</small></button>
-    <button class="big-btn btn-out" id="btnOut">出局<small>出局 +1，跑者保持原位</small></button>
-    <button class="big-btn btn-hr" id="btnHR">全壘打<small>全員得分，清空壘包</small></button>
-    <button class="big-btn btn-dp" id="btnDP">雙殺<small>出局 +2，殺最靠近本壘的跑者</small></button>
+    <button class="big-btn btn-single" id="btnSingle">一壘安打</button>
+    <button class="big-btn btn-out" id="btnOut">出局</button>
+    <button class="big-btn btn-hr" id="btnHR">全壘打</button>
+    <button class="big-btn btn-double" id="btnDouble">二壘安打</button>
+    <button class="big-btn btn-dp" id="btnDP">雙殺</button>
   </div>
   <button class="btn-rollback" id="btnRollback" disabled>↩️ 回滾上一步</button>
+  <div class="watch-room" id="wRoom">場次：game1 · 測試模式</div>
+  <div class="last-action" id="wLastAction">還沒有操作</div>
   <div class="watch-label">壘包（點一下切換有人 / 無人）</div>
   <div class="diamond" id="wDiamond">
     <div class="base b2" data-base="second" role="button" aria-label="二壘"></div>
@@ -1110,7 +1111,10 @@ function renderAll() {
   // 手錶
   $('wInning').textContent = state.inning + '局' + (state.isTop ? '上' : '下');
   $('wCount').textContent = '出局 ' + state.outs + ' 個';
-  $('wScore').textContent = state.awayName + ' ' + state.awayScore + ' : ' + state.homeScore + ' ' + state.homeName;
+  $('wAwayName').textContent = state.awayName;
+  $('wAwayScore').textContent = state.awayScore;
+  $('wHomeScore').textContent = state.homeScore;
+  $('wHomeName').textContent = state.homeName;
   const lastText = state.history.length && state.lastAction
     ? '上一步：' + state.lastAction + '（可回滾 ' + state.history.length + ' 步）'
     : '還沒有操作';
